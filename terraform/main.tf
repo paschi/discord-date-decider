@@ -28,6 +28,7 @@ resource "scaleway_function_cron" "start_poll_schedule" {
   for_each = var.start_poll_schedules
 
   function_id = scaleway_function.main.id
+  name        = each.value.name
   schedule    = each.value.schedule_expression
   args = jsonencode({
     action                = "startPoll"
@@ -37,15 +38,18 @@ resource "scaleway_function_cron" "start_poll_schedule" {
     locale                = var.locale
     message               = var.start_poll_message
     title                 = var.start_poll_title
-    durationHours         = var.start_poll_duration_hours
+    durationHours         = each.value.duration_hours
     additionalDays        = each.value.additional_days
     excludedDays          = each.value.excluded_days
   })
 }
 
 resource "scaleway_function_cron" "end_poll_schedule" {
+  for_each = var.end_poll_schedules
+
   function_id = scaleway_function.main.id
-  schedule    = var.end_poll_schedule_expression
+  name        = each.value.name
+  schedule    = each.value.schedule_expression
   args = jsonencode({
     action                = "endPoll"
     pollChannelId         = var.discord_poll_channel
