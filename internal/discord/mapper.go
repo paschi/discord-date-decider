@@ -2,7 +2,6 @@ package discord
 
 import (
 	"fmt"
-	"math"
 	"time"
 
 	"github.com/bwmarrin/discordgo"
@@ -25,16 +24,12 @@ func toDiscordMessage(message *message.Message) *discordgo.MessageSend {
 }
 
 func toDiscordPollMessage(poll *poll.DatePoll) (*discordgo.MessageSend, error) {
-	if time.Now().After(poll.Expiry) {
-		return nil, fmt.Errorf("poll is already expired")
-	}
-	hoursUntilExpiry := int(math.Floor(poll.Expiry.Sub(time.Now()).Hours()))
 	return &discordgo.MessageSend{
 		Poll: &discordgo.Poll{
 			Question:         discordgo.PollMedia{Text: poll.Question},
 			Answers:          toDiscordAnswers(poll.Answers),
 			AllowMultiselect: true,
-			Duration:         hoursUntilExpiry,
+			Duration:         int(poll.Duration.Hours()),
 		},
 	}, nil
 }

@@ -32,6 +32,7 @@ resource "aws_scheduler_schedule" "start_poll_schedule" {
       locale                = var.locale
       message               = var.start_poll_message
       title                 = var.start_poll_title
+      durationHours         = var.start_poll_duration_hours
     })
   }
 }
@@ -57,6 +58,7 @@ resource "aws_scheduler_schedule" "start_poll_schedule_december" {
       title                 = var.start_poll_title
       additionalDays        = [26, 27, 28, 29, 30]
       excludedDays          = [23, 24, 25, 31]
+      durationHours         = var.start_poll_duration_hours
     })
   }
 }

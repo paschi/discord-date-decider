@@ -77,6 +77,7 @@ _A serverless Discord bot that helps communities decide on dates for events by a
    discord_token = "your-discord-bot-token"
    discord_poll_channel = "your-poll-channel-id"
    discord_announcement_channel = "your-announcement-channel-id"
+   start_poll_duration_hours = 336
    start_poll_schedule_expression = "cron(0 0 1 * ? *)" # Run at midnight on the 1st of every month
    ```
 

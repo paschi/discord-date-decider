@@ -16,6 +16,11 @@ variable "lambda_function_name" {
   default = "discord-date-decider"
 }
 
+variable "start_poll_duration_hours" {
+  type    = number
+  default = 312
+}
+
 variable "start_poll_message" {
   type    = string
   default = "@here :wave: Huhu! Ich habe gerade eine neue **Umfrage** für die nächste **WAN-Party** im **%s** gepostet :calendar:. Schaut mal rein und stimmt ab! :eyes:"
@@ -23,12 +28,12 @@ variable "start_poll_message" {
 
 variable "start_poll_schedule_expression" {
   type    = string
-  default = "cron(0 20 15 1,2,3,4,5,6,7,8,9,10,12 ? *)"
+  default = "cron(0 18 15 1,2,3,4,5,6,7,8,9,10,12 ? *)"
 }
 
 variable "start_poll_schedule_expression_december" {
   type    = string
-  default = "cron(0 20 15 11 ? *)"
+  default = "cron(0 18 15 11 ? *)"
 }
 
 variable "start_poll_schedule_flexible_time_window_mode" {
@@ -63,7 +68,7 @@ variable "end_poll_message" {
 
 variable "end_poll_schedule_expression" {
   type    = string
-  default = "cron(0 13 L 1,2,3,4,5,6,7,8,9,10,11,12 ? *)"
+  default = "cron(0 20 28 * * *)"
 }
 
 variable "end_poll_schedule_flexible_time_window_mode" {

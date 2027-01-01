@@ -9,7 +9,7 @@ const maxAnswers = 10
 type DatePoll struct {
 	Question string
 	Answers  []time.Time
-	Expiry   time.Time
+	Duration time.Duration
 }
 
 type DatePollResult struct {
@@ -18,10 +18,10 @@ type DatePollResult struct {
 	Finalized      bool
 }
 
-func NewDatePoll(question string, year int, month time.Month, weekdays []time.Weekday, location *time.Location, additionalDays []int, excludedDays []int) *DatePoll {
+func NewDatePoll(question string, year int, month time.Month, weekdays []time.Weekday, location *time.Location, additionalDays []int, excludedDays []int, duration time.Duration) *DatePoll {
 	return &DatePoll{
 		Question: question,
-		Expiry:   time.Date(year, month, 0, 12, 0, 0, 0, location),
+		Duration: duration,
 		Answers:  getDates(year, month, weekdays, location, additionalDays, excludedDays),
 	}
 }

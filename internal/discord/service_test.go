@@ -162,7 +162,7 @@ func TestDefaultService_SendPoll(t *testing.T) {
 		mockClient := new(MockClient)
 		channelID := "test-channel"
 		futureDate := time.Now().AddDate(0, 1, 0)
-		testPoll := poll.NewDatePoll("Test Poll", futureDate.Year(), futureDate.Month(), []time.Weekday{time.Friday, time.Saturday}, time.UTC, []int{}, []int{})
+		testPoll := poll.NewDatePoll("Test Poll", futureDate.Year(), futureDate.Month(), []time.Weekday{time.Friday, time.Saturday}, time.UTC, []int{}, []int{}, 336*time.Hour)
 		discordMessage := &discordgo.Message{ID: "poll-id"}
 		mockClient.On("ChannelMessageSend", channelID, mock.AnythingOfType("*discordgo.MessageSend")).
 			Return(discordMessage, nil)
@@ -179,7 +179,7 @@ func TestDefaultService_SendPoll(t *testing.T) {
 		mockClient := new(MockClient)
 		channelID := "test-channel"
 		futureDate := time.Now().AddDate(0, 1, 0)
-		testPoll := poll.NewDatePoll("Test Poll", futureDate.Year(), futureDate.Month(), []time.Weekday{time.Friday, time.Saturday}, time.UTC, []int{}, []int{})
+		testPoll := poll.NewDatePoll("Test Poll", futureDate.Year(), futureDate.Month(), []time.Weekday{time.Friday, time.Saturday}, time.UTC, []int{}, []int{}, 336*time.Hour)
 		expectedErr := errors.New("send error")
 
 		mockClient.On("ChannelMessageSend", channelID, mock.AnythingOfType("*discordgo.MessageSend")).
@@ -194,20 +194,6 @@ func TestDefaultService_SendPoll(t *testing.T) {
 		mockClient.AssertExpectations(t)
 	})
 
-	t.Run("error during convert poll", func(t *testing.T) {
-		mockClient := new(MockClient)
-		channelID := "test-channel"
-		pastDate := time.Now().AddDate(0, -1, 0)
-		testPoll := poll.NewDatePoll("Test Poll", pastDate.Year(), pastDate.Month(), []time.Weekday{time.Friday, time.Saturday}, time.UTC, []int{}, []int{})
-
-		service := NewDefaultService(mockClient)
-		pollID, err := service.SendPoll(channelID, testPoll)
-
-		assert.Error(t, err)
-		assert.Contains(t, err.Error(), "poll is already expired")
-		assert.Equal(t, "", pollID)
-		mockClient.AssertNotCalled(t, "ChannelMessageSend")
-	})
 }
 
 func TestDefaultService_PinPoll(t *testing.T) {

@@ -45,23 +45,19 @@ func TestToDiscordMessage(t *testing.T) {
 
 func TestToDiscordPollMessage(t *testing.T) {
 	futureDate := time.Now().AddDate(0, 1, 0)
-	pastDate := time.Now().AddDate(0, -1, 0)
 	_ = lctime.SetLocale("en_US")
 
 	parameters := []struct {
-		name        string
-		poll        *poll.DatePoll
-		expectError bool
+		name string
+		poll *poll.DatePoll
 	}{
 		{
-			name:        "valid poll",
-			poll:        poll.NewDatePoll("Test Poll Question", futureDate.Year(), futureDate.Month(), []time.Weekday{time.Friday, time.Saturday}, time.UTC, []int{}, []int{}),
-			expectError: false,
+			name: "valid poll",
+			poll: poll.NewDatePoll("Test Poll Question", futureDate.Year(), futureDate.Month(), []time.Weekday{time.Friday, time.Saturday}, time.UTC, []int{}, []int{}, 336*time.Hour),
 		},
 		{
-			name:        "expired poll",
-			poll:        poll.NewDatePoll("Expired Poll Question", pastDate.Year(), pastDate.Month(), []time.Weekday{time.Friday, time.Saturday}, time.UTC, []int{}, []int{}),
-			expectError: true,
+			name: "maximum duration",
+			poll: poll.NewDatePoll("Test Poll Question", futureDate.Year(), futureDate.Month(), []time.Weekday{time.Friday, time.Saturday}, time.UTC, []int{}, []int{}, 768*time.Hour),
 		},
 	}
 
@@ -69,20 +65,15 @@ func TestToDiscordPollMessage(t *testing.T) {
 		t.Run(parameter.name, func(t *testing.T) {
 			discordPoll, err := toDiscordPollMessage(parameter.poll)
 
-			if parameter.expectError {
-				assert.Error(t, err)
-				assert.Contains(t, err.Error(), "poll is already expired")
-				assert.Nil(t, discordPoll)
-			} else {
-				assert.NoError(t, err)
-				assert.NotNil(t, discordPoll)
-				assert.Equal(t, parameter.poll.Question, discordPoll.Poll.Question.Text)
-				assert.Equal(t, len(parameter.poll.Answers), len(discordPoll.Poll.Answers))
-				assert.True(t, discordPoll.Poll.AllowMultiselect)
-				for i, answer := range parameter.poll.Answers {
-					expectedText := fmt.Sprintf("%s, %02d.%02d.%d", answer.Weekday().String(), answer.Day(), answer.Month(), answer.Year())
-					assert.Equal(t, expectedText, discordPoll.Poll.Answers[i].Media.Text)
-				}
+			assert.NoError(t, err)
+			assert.NotNil(t, discordPoll)
+			assert.Equal(t, parameter.poll.Question, discordPoll.Poll.Question.Text)
+			assert.Equal(t, int(parameter.poll.Duration.Hours()), discordPoll.Poll.Duration)
+			assert.Equal(t, len(parameter.poll.Answers), len(discordPoll.Poll.Answers))
+			assert.True(t, discordPoll.Poll.AllowMultiselect)
+			for i, answer := range parameter.poll.Answers {
+				expectedText := fmt.Sprintf("%s, %02d.%02d.%d", answer.Weekday().String(), answer.Day(), answer.Month(), answer.Year())
+				assert.Equal(t, expectedText, discordPoll.Poll.Answers[i].Media.Text)
 			}
 		})
 	}

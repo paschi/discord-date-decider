@@ -37,6 +37,7 @@ type PollRequest struct {
 	Message               string `json:"message"`
 	AdditionalDays        []int  `json:"additionalDays"`
 	ExcludedDays          []int  `json:"excludedDays"`
+	DurationHours         int    `json:"durationHours"`
 }
 
 func main() {
@@ -107,7 +108,7 @@ func (b *Bot) StartPoll(request PollRequest) (err error) {
 		return
 	}
 	pollTitle := fmt.Sprintf(getOrDefault(request.Title, defaultPollTitle), lctime.Strftime("%B", nextMonth), year)
-	datePoll := poll.NewDatePoll(pollTitle, year, month, []time.Weekday{time.Friday, time.Saturday}, location, request.AdditionalDays, request.ExcludedDays)
+	datePoll := poll.NewDatePoll(pollTitle, year, month, []time.Weekday{time.Friday, time.Saturday}, location, request.AdditionalDays, request.ExcludedDays, time.Duration(request.DurationHours)*time.Hour)
 	pollID, err := b.service.SendPoll(request.PollChannelID, datePoll)
 	if err != nil {
 		log.Printf("service could not send poll to poll channel: %v", err)
