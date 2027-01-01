@@ -15,9 +15,9 @@ jobs:
         shell: bash
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v6
       - name: Go Format
         run: gofmt -s -w . && git diff --exit-code
       - name: Go Vet
@@ -41,6 +41,8 @@ jobs:
         shell: bash
         working-directory: terraform
     steps:
+      - name: Checkout
+        uses: actions/checkout@v5
       - name: Setup OpenTofu
         uses: opentofu/setup-opentofu@v2
       - name: OpenTofu Format
