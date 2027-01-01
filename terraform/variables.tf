@@ -26,16 +26,6 @@ variable "start_poll_message" {
   default = "@here :wave: Huhu! Ich habe gerade eine neue **Umfrage** für die nächste **WAN-Party** im **%s** gepostet :calendar:. Schaut mal rein und stimmt ab! :eyes:"
 }
 
-variable "start_poll_schedule_expression" {
-  type    = string
-  default = "cron(0 18 15 1,2,3,4,5,6,7,8,9,10,12 ? *)"
-}
-
-variable "start_poll_schedule_expression_december" {
-  type    = string
-  default = "cron(0 18 15 11 ? *)"
-}
-
 variable "start_poll_schedule_flexible_time_window_mode" {
   type    = string
   default = "FLEXIBLE"
@@ -46,14 +36,27 @@ variable "start_poll_schedule_flexible_time_window_in_minutes" {
   default = 30
 }
 
-variable "start_poll_schedule_name" {
-  type    = string
-  default = "discord-date-decider-start-poll"
-}
-
-variable "start_poll_schedule_name_december" {
-  type    = string
-  default = "discord-date-decider-start-poll-december"
+variable "start_poll_schedules" {
+  type = map(object({
+    name                = string
+    schedule_expression = string
+    additional_days     = list(number)
+    excluded_days       = list(number)
+  }))
+  default = {
+    regular = {
+      name                = "discord-date-decider-start-poll"
+      schedule_expression = "cron(0 18 15 1,2,3,4,5,6,7,8,9,10,12 ? *)"
+      additional_days     = []
+      excluded_days       = []
+    }
+    december = {
+      name                = "discord-date-decider-start-poll-december"
+      schedule_expression = "cron(0 18 15 11 ? *)"
+      additional_days     = [26, 27, 28, 29, 30]
+      excluded_days       = [23, 24, 25, 31]
+    }
+  }
 }
 
 variable "start_poll_title" {

@@ -14,32 +14,10 @@ resource "aws_lambda_function" "lambda_function" {
 }
 
 resource "aws_scheduler_schedule" "start_poll_schedule" {
-  name                         = var.start_poll_schedule_name
-  schedule_expression          = var.start_poll_schedule_expression
-  schedule_expression_timezone = var.time_zone
-  flexible_time_window {
-    mode                      = var.start_poll_schedule_flexible_time_window_mode
-    maximum_window_in_minutes = var.start_poll_schedule_flexible_time_window_in_minutes
-  }
-  target {
-    arn      = aws_lambda_function.lambda_function.arn
-    role_arn = aws_iam_role.scheduler_role.arn
-    input = jsonencode({
-      action                = "startPoll"
-      pollChannelId         = var.discord_poll_channel
-      announcementChannelId = var.discord_announcement_channel
-      timeZone              = var.time_zone
-      locale                = var.locale
-      message               = var.start_poll_message
-      title                 = var.start_poll_title
-      durationHours         = var.start_poll_duration_hours
-    })
-  }
-}
+  for_each = var.start_poll_schedules
 
-resource "aws_scheduler_schedule" "start_poll_schedule_december" {
-  name                         = var.start_poll_schedule_name_december
-  schedule_expression          = var.start_poll_schedule_expression_december
+  name                         = each.value.name
+  schedule_expression          = each.value.schedule_expression
   schedule_expression_timezone = var.time_zone
   flexible_time_window {
     mode                      = var.start_poll_schedule_flexible_time_window_mode
@@ -56,9 +34,9 @@ resource "aws_scheduler_schedule" "start_poll_schedule_december" {
       locale                = var.locale
       message               = var.start_poll_message
       title                 = var.start_poll_title
-      additionalDays        = [26, 27, 28, 29, 30]
-      excludedDays          = [23, 24, 25, 31]
       durationHours         = var.start_poll_duration_hours
+      additionalDays        = each.value.additional_days
+      excludedDays          = each.value.excluded_days
     })
   }
 }
