@@ -1,8 +1,13 @@
 terraform {
   required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "5.99.1"
+    scaleway = {
+      source  = "scaleway/scaleway"
+      version = "~> 2.97.0"
     }
   }
+}
+
+provider "scaleway" {
+  region = var.scaleway_region
+  zone   = var.scaleway_zone
 }

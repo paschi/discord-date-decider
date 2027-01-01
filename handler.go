@@ -1,17 +1,17 @@
-package main
+package bot
 
 import (
-	"context"
+	"encoding/json"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"time"
+	_ "time/tzdata" // embed IANA timezone database; the function runtime has no system tzdata
 
 	"github.com/paschi/discord-date-decider/internal/discord"
 	"github.com/paschi/discord-date-decider/internal/message"
 	"github.com/paschi/discord-date-decider/internal/poll"
-
-	"github.com/aws/aws-lambda-go/lambda"
 
 	"github.com/klauspost/lctime"
 )
@@ -40,8 +40,49 @@ type PollRequest struct {
 	DurationHours         int    `json:"durationHours"`
 }
 
-func main() {
-	lambda.Start(handleRequest)
+// Handle is the entry point for the Scaleway Serverless Function.
+// It receives a POST request with a JSON body containing the PollRequest.
+func Handle(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	var request PollRequest
+	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+		log.Printf("could not decode request body: %v", err)
+		http.Error(w, fmt.Sprintf("could not decode request: %v", err), http.StatusBadRequest)
+		return
+	}
+
+	log.Printf("received request: %+v", request)
+
+	bot, err := initBot()
+	if err != nil {
+		log.Printf("could not initialize bot: %v", err)
+		http.Error(w, fmt.Sprintf("could not initialize bot: %v", err), http.StatusInternalServerError)
+		return
+	}
+
+	var handlerErr error
+	switch request.Action {
+	case "startPoll":
+		handlerErr = bot.StartPoll(request)
+	case "endPoll":
+		handlerErr = bot.EndPoll(request)
+	default:
+		log.Printf("unknown action: %s", request.Action)
+		handlerErr = fmt.Errorf("unknown action: %s", request.Action)
+	}
+
+	if handlerErr != nil {
+		log.Printf("error handling request: %v", handlerErr)
+		http.Error(w, handlerErr.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write([]byte("OK"))
 }
 
 func initBot() (*Bot, error) {
@@ -55,22 +96,6 @@ func initBot() (*Bot, error) {
 	}
 	service := discord.NewDefaultService(client)
 	return NewBot(service), nil
-}
-
-func handleRequest(_ context.Context, request PollRequest) error {
-	bot, err := initBot()
-	if err != nil {
-		return fmt.Errorf("could not initialize bot: %w", err)
-	}
-	switch request.Action {
-	case "startPoll":
-		return bot.StartPoll(request)
-	case "endPoll":
-		return bot.EndPoll(request)
-	default:
-		log.Printf("unknown action: %s", request.Action)
-		return fmt.Errorf("unknown action: %s", request.Action)
-	}
 }
 
 func NewBot(service discord.Service) *Bot {

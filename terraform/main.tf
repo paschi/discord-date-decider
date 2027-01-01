@@ -1,65 +1,58 @@
-resource "aws_lambda_function" "lambda_function" {
-  function_name    = var.lambda_function_name
-  filename         = "../lambda-handler.zip"
-  handler          = "bootstrap"
-  role             = aws_iam_role.lambda_role.arn
-  source_code_hash = filebase64sha256("../lambda-handler.zip")
-  runtime          = "provided.al2023"
-  timeout          = 10
-  environment {
-    variables = {
-      DISCORD_TOKEN = var.discord_token
-    }
+resource "scaleway_function_namespace" "main" {
+  name        = var.function_namespace_name
+  description = "Namespace for the Discord Date Decider bot"
+  project_id  = var.scaleway_project_id
+
+  secret_environment_variables = {
+    DISCORD_TOKEN = var.discord_token
   }
 }
 
-resource "aws_scheduler_schedule" "start_poll_schedule" {
+resource "scaleway_function" "main" {
+  name         = var.function_name
+  namespace_id = scaleway_function_namespace.main.id
+  runtime      = "go126"
+  handler      = "Handle"
+  privacy      = "private"
+  memory_limit = var.function_memory_limit
+  timeout      = var.function_timeout
+  min_scale    = 0
+  max_scale    = 1
+  deploy       = true
+
+  zip_file = "../function-source.zip"
+  zip_hash = filebase64sha256("../function-source.zip")
+}
+
+resource "scaleway_function_cron" "start_poll_schedule" {
   for_each = var.start_poll_schedules
 
-  name                         = each.value.name
-  schedule_expression          = each.value.schedule_expression
-  schedule_expression_timezone = var.time_zone
-  flexible_time_window {
-    mode                      = var.start_poll_schedule_flexible_time_window_mode
-    maximum_window_in_minutes = var.start_poll_schedule_flexible_time_window_in_minutes
-  }
-  target {
-    arn      = aws_lambda_function.lambda_function.arn
-    role_arn = aws_iam_role.scheduler_role.arn
-    input = jsonencode({
-      action                = "startPoll"
-      pollChannelId         = var.discord_poll_channel
-      announcementChannelId = var.discord_announcement_channel
-      timeZone              = var.time_zone
-      locale                = var.locale
-      message               = var.start_poll_message
-      title                 = var.start_poll_title
-      durationHours         = var.start_poll_duration_hours
-      additionalDays        = each.value.additional_days
-      excludedDays          = each.value.excluded_days
-    })
-  }
+  function_id = scaleway_function.main.id
+  schedule    = each.value.schedule_expression
+  args = jsonencode({
+    action                = "startPoll"
+    pollChannelId         = var.discord_poll_channel
+    announcementChannelId = var.discord_announcement_channel
+    timeZone              = var.time_zone
+    locale                = var.locale
+    message               = var.start_poll_message
+    title                 = var.start_poll_title
+    durationHours         = var.start_poll_duration_hours
+    additionalDays        = each.value.additional_days
+    excludedDays          = each.value.excluded_days
+  })
 }
 
-resource "aws_scheduler_schedule" "end_poll_schedule" {
-  name                         = var.end_poll_schedule_name
-  schedule_expression          = var.end_poll_schedule_expression
-  schedule_expression_timezone = var.time_zone
-  flexible_time_window {
-    mode                      = var.end_poll_schedule_flexible_time_window_mode
-    maximum_window_in_minutes = var.end_poll_schedule_flexible_time_window_in_minutes
-  }
-  target {
-    arn      = aws_lambda_function.lambda_function.arn
-    role_arn = aws_iam_role.scheduler_role.arn
-    input = jsonencode({
-      action                = "endPoll"
-      pollChannelId         = var.discord_poll_channel
-      announcementChannelId = var.discord_announcement_channel
-      timeZone              = var.time_zone
-      locale                = var.locale
-      message               = var.end_poll_message
-      title                 = var.end_poll_title
-    })
-  }
+resource "scaleway_function_cron" "end_poll_schedule" {
+  function_id = scaleway_function.main.id
+  schedule    = var.end_poll_schedule_expression
+  args = jsonencode({
+    action                = "endPoll"
+    pollChannelId         = var.discord_poll_channel
+    announcementChannelId = var.discord_announcement_channel
+    timeZone              = var.time_zone
+    locale                = var.locale
+    message               = var.end_poll_message
+    title                 = var.end_poll_title
+  })
 }

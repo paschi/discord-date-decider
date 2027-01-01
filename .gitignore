@@ -27,6 +27,19 @@ go.work.sum
 # env file
 .env
 
+# Deployment packages
+function-source.zip
+lambda-handler.zip
+bootstrap
+
+# OpenTofu/Terraform
+*.auto.tfvars
+terraform.tfvars
+backend.hcl
+.terraform/
+.terraform.lock.hcl
+terraform.tfstate*
+
 # Editor/IDE
 .idea/
 .vscode/
