@@ -33,14 +33,15 @@ jobs:
       - name: Go Test
         run: go test -v -count=1 -race -shuffle=on ./...
 
-  terraform:
-    name: "Terraform"
+  opentofu:
+    name: "OpenTofu"
     runs-on: ubuntu-latest
     defaults:
       run:
         shell: bash
+        working-directory: terraform
     steps:
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-      - name: Terraform Format
-        run: terraform fmt -diff -check
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v2
+      - name: OpenTofu Format
+        run: tofu fmt -diff -check

@@ -8,8 +8,8 @@ permissions:
   contents: read
 
 jobs:
-  terraform:
-    name: "Terraform"
+  opentofu:
+    name: "OpenTofu"
     runs-on: ubuntu-latest
     environment: production
     defaults:
@@ -31,23 +31,23 @@ jobs:
         run: |
           GOOS=linux GOARCH=amd64 go build -o bootstrap ./cmd/bot
           zip lambda-handler.zip bootstrap
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-      - name: Setup Terraform Variables
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v2
+      - name: Setup OpenTofu Variables
         run: |-
           cat > pipeline.auto.tfvars <<EOF
           discord_announcement_channel = "${{ secrets.DISCORD_ANNOUNCEMENT_CHANNEL }}"
           discord_poll_channel = "${{ secrets.DISCORD_POLL_CHANNEL }}"
           discord_token = "${{ secrets.DISCORD_TOKEN }}"
           EOF
-      - name: Terraform Init
+      - name: OpenTofu Init
         run: >
-          terraform init
+          tofu init
           -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}"
           -backend-config="key=${{ secrets.TF_STATE_KEY }}"
           -backend-config="region=${{ secrets.TF_STATE_REGION }}"
-      - name: Terraform Plan
-        run: terraform plan -input=false
-      - name: Terraform Apply
+      - name: OpenTofu Plan
+        run: tofu plan -input=false
+      - name: OpenTofu Apply
         #if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: terraform apply -auto-approve -input=false
+        run: tofu apply -auto-approve -input=false

@@ -5,10 +5,10 @@ resource "aws_iam_role" "lambda_role" {
 
 data "aws_iam_policy_document" "assume_role_lambda" {
   statement {
-    effect = "Allow"
+    effect  = "Allow"
     actions = ["sts:AssumeRole"]
     principals {
-      type = "Service"
+      type        = "Service"
       identifiers = ["lambda.amazonaws.com"]
     }
   }
@@ -21,10 +21,10 @@ resource "aws_iam_role" "scheduler_role" {
 
 data "aws_iam_policy_document" "assume_role_scheduler" {
   statement {
-    effect = "Allow"
+    effect  = "Allow"
     actions = ["sts:AssumeRole"]
     principals {
-      type = "Service"
+      type        = "Service"
       identifiers = ["scheduler.amazonaws.com"]
     }
   }
@@ -38,8 +38,8 @@ resource "aws_iam_role_policy" "scheduler_lambda_policy" {
 
 data "aws_iam_policy_document" "invoke_function_lambda" {
   statement {
-    effect = "Allow"
-    actions = ["lambda:InvokeFunction"]
+    effect    = "Allow"
+    actions   = ["lambda:InvokeFunction"]
     resources = [aws_lambda_function.lambda_function.arn]
   }
 }

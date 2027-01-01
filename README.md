@@ -17,7 +17,7 @@ _A serverless Discord bot that helps communities decide on dates for events by a
 - 📌 Automatically pins polls to keep them visible
 - 📢 Sends announcements when new polls are created
 - ⏰ Runs on a schedule using AWS EventBridge Scheduler
-- 🔄 Fully automated deployment with Terraform
+- 🔄 Fully automated deployment with OpenTofu
 
 ## 🚀 Getting Started
 
@@ -26,7 +26,7 @@ _A serverless Discord bot that helps communities decide on dates for events by a
 - Go 1.24+
 - AWS Account
 - Discord Bot Token
-- Terraform (for deployment)
+- OpenTofu (for deployment)
 
 ### Installation
 
@@ -60,19 +60,19 @@ _A serverless Discord bot that helps communities decide on dates for events by a
 3. Enable the necessary intents for your bot
 4. Copy your bot token for use in deployment
 
-### Terraform Deployment
+### OpenTofu Deployment
 
 1. Navigate to the terraform directory:
    ```bash
    cd terraform
    ```
 
-2. Initialize Terraform:
+2. Initialize OpenTofu:
    ```bash
-   terraform init
+   tofu init
    ```
 
-3. Create a `terraform.tfvars` file with your configuration:
+3. Create a `terraform.tfvars` file with your configuration (the filename is intentional: OpenTofu reads `terraform.tfvars` and `*.auto.tfvars`):
    ```hcl
    discord_token = "your-discord-bot-token"
    discord_poll_channel = "your-poll-channel-id"
@@ -80,9 +80,9 @@ _A serverless Discord bot that helps communities decide on dates for events by a
    start_poll_schedule_expression = "cron(0 0 1 * ? *)" # Run at midnight on the 1st of every month
    ```
 
-4. Apply the Terraform configuration:
+4. Apply the OpenTofu configuration:
    ```bash
-   terraform apply
+   tofu apply
    ```
 
 ## 🧪 Testing
